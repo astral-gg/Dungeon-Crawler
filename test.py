@@ -22,9 +22,7 @@ clock = pg.time.Clock()
 base_path = f"{os.path.dirname(os.path.abspath(__file__))}/assets"
 
 player = Player(base_path, (W//2,H//2))
-joystick = Joystick(base_path, (40,140))
-direction = None
-joystick_active = None
+joystick = Joystick(base_path, (40,140), player)
 
 color = (255,0,0)
 
@@ -40,24 +38,23 @@ while run:
 		if event.type == pg.FINGERDOWN:
 			touch_cord = get_pos(event.x, event.y)
 			
-			if joystick.rect.collidepoint(touch_cord):
-				joystick_active = event.finger_id
+			if joystick.rect.collidepoint(touch_cord) and joystick.joystick_active is None:
+				joystick.joystick_active = event.finger_id
 		
 		if event.type == pg.FINGERMOTION:
-			if joystick_active is not None:
+			if joystick.joystick_active is not None:
 				pos = get_pos(event.x, event.y)
-				if event.finger_id == joystick_active:
-					direction = joystick.update(pos)
-		
+				if event.finger_id == joystick.joystick_active:
+					joystick.last_pos = pos
+					
 		if event.type == pg.FINGERUP:
-			if event.finger_id == joystick_active:
-				direction = None
-				joystick_active = None
-				joystick.update(None)
+			if event.finger_id == joystick.joystick_active:
+				joystick.reset()
 			
 	# Update
 	player.update(dt)
-	player.move(direction, dt)
+	if joystick.joystick_active is not None:
+		joystick.update(joystick.last_pos, dt)
 	
 	# Draw
 	player.draw(screen)
