@@ -24,15 +24,21 @@ class Joystick():
 		# for vector movement
 		self.direction = None
 		self.distance, self.angle = None, None
+		self.max_radius = 23
 	
 	def draw(self, screen):
 		screen.blit(self.joystick, self.rect)
 		screen.blit(self.handle, self.handle_rect)
 	
 	def update(self, touch_cord):
-		self.handle_rect.center = touch_cord
+		if touch_cord:
+			self.direction = touch_cord - self.rect.center
+			if self.direction.length() >= self.max_radius:
+				self.direction = self.direction.clamp_magnitude(self.max_radius)
+			
+			self.handle_rect.center = self.direction + self.rect.center
+			self.distance, self.angle = self.direction.as_polar()
+			
+			return self.direction.normalize() if self.direction != pg.Vector2(0,0) else None
 		
-		
-		self.direction = touch_cord - self.rect.center
-		self.distance, self.angle = self.direction.as_polar()
-		return self.direction.normalize() if self.direction != pg.Vector2(0,0) else None
+		self.handle_rect.center = self.rect.center

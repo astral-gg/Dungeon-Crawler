@@ -23,8 +23,9 @@ base_path = f"{os.path.dirname(os.path.abspath(__file__))}/assets"
 
 player = Player(base_path, (W//2,H//2))
 joystick = Joystick(base_path, (40,140))
-touch_cord = None
 direction = None
+joystick_active = None
+
 color = (255,0,0)
 
 run = True
@@ -36,32 +37,33 @@ while run:
 		if event.type == pg.QUIT:
 			run = False
 		
-		if event.type == pg.FINGERDOWN or event.type == pg.FINGERMOTION:
+		if event.type == pg.FINGERDOWN:
 			touch_cord = get_pos(event.x, event.y)
 			
+			if joystick.rect.collidepoint(touch_cord):
+				joystick_active = event.finger_id
+		
+		if event.type == pg.FINGERMOTION:
+			if joystick_active is not None:
+				pos = get_pos(event.x, event.y)
+				if event.finger_id == joystick_active:
+					direction = joystick.update(pos)
+		
 		if event.type == pg.FINGERUP:
-			touch_cord = None
-			direction = None
-			color = (0,0,255)
+			if event.finger_id == joystick_active:
+				direction = None
+				joystick_active = None
+				joystick.update(None)
 			
 	# Update
 	player.update(dt)
 	player.move(direction, dt)
-	if touch_cord:
-		if joystick.rect.collidepoint(touch_cord):
-			color = (0,255,0)
-			direction = joystick.update(touch_cord)
-		else:
-			touch_cord = None
-			direction = None
-			joystick.handle_rect.center = joystick.rect.center
-		
+	
 	# Draw
 	player.draw(screen)
 	joystick.draw(screen)
 	
 	# Debug or show text
-	show_text(f"Direction: {direction}",screen, (0,0))
 	
 	pg.display.flip()
 pg.quit()
