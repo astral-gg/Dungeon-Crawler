@@ -14,11 +14,11 @@ class Joystick():
 		self.player = player
 		
 		self.joystick = pg.image.load(f"{self.path}/ui/joystick/JoystickSplitted.png").convert_alpha()
-		self.joystick = scale_down(self.joystick, 6,6)
+		self.joystick = scale_down(self.joystick, 4,4)
 		self.jw, self.jh = self.joystick.get_size()
 		
 		self.handle = pg.image.load(f"{self.path}/ui/joystick/SmallHandleFilledGrey.png").convert_alpha()
-		self.handle = scale_down(self.handle,4,4)
+		self.handle = scale_down(self.handle,2,2)
 		
 		self.rect = self.joystick.get_rect(center=(pos))
 		self.handle_rect = self.handle.get_rect(center=self.rect.center)
